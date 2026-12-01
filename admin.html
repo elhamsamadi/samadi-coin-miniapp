@@ -1,0 +1,215 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Samadi Coin Admin</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;background:#08111f;color:white;
+ font-family:Arial,sans-serif;min-height:100vh
+}
+.container{max-width:750px;margin:auto}
+h1{color:#f5c542;text-align:center}
+.subtitle{text-align:center;color:#9eabc0;margin-bottom:25px}
+.panel{
+ background:#121f32;border:1px solid #293b55;
+ border-radius:15px;padding:16px;margin-bottom:15px
+}
+button{
+ border:0;border-radius:9px;padding:12px 16px;
+ font-weight:bold;cursor:pointer
+}
+.refresh{background:#e9b83d;color:#111;width:100%}
+.approve{background:#159b65;color:white}
+.reject{background:#d74747;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
+.request{
+ background:#17263b;border:1px solid #31435c;
+ border-radius:12px;padding:15px;margin-top:14px
+}
+.info{margin:9px 0;overflow-wrap:anywhere;color:#dce5f3}
+.label{color:#91a4bd}
+.status{font-weight:bold;color:#f4c64e}
+.actions{display:flex;gap:10px;margin-top:15px}
+.actions button{flex:1}
+.message{
+ text-align:center;padding:15px;color:#c4d1e3;
+ background:#17263b;border-radius:10px;margin-top:15px
+}
+.error{color:#ff7777}
+.success{color:#55dda0}
+.small{font-size:12px;color:#91a4bd}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Samadi Coin</h1>
+<div class="subtitle">ADMIN WITHDRAWAL PANEL</div>
+
+<div class="panel">
+ <div>Administrator: <b>6819729712</b></div>
+ <div class="small" style="margin-top:7px">
+ Only the authorized Telegram account can manage requests.
+ </div>
+</div>
+
+<div class="panel">
+ <button class="refresh" id="refreshBtn" onclick="loadRequests()">
+ Refresh Withdrawal Requests
+ </button>
+ <div id="message" class="message">Connecting...</div>
+</div>
+
+<div id="requests"></div>
+
+<div class="small" style="text-align:center;margin-top:25px">
+ Samadi Coin Admin Panel · Virtual Gems Only
+</div>
+
+</div>
+
+<script>
+const API_URL =
+"https://gbcdoerqhhfinmojqumk.supabase.co/functions/v1/samadi-admin-withdrawals";
+
+const SUPABASE_KEY =
+"sb_publishable_DMCqdVDC4viNjTQi8tiXHA_rB60p1Jf";
+
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+}
+
+function showMessage(message,type=""){
+ const el=document.getElementById("message");
+ el.className="message "+type;
+ el.textContent=message;
+}
+
+async function api(action,requestId){
+ const initData=tg.initData;
+
+ if(!initData){
+  throw new Error("Please open this page inside Telegram.");
+ }
+
+ const response=await fetch(API_URL,{
+  method:"POST",
+  headers:{
+   "Content-Type":"application/json",
+   "apikey":SUPABASE_KEY
+  },
+  body:JSON.stringify({
+   initData:initData,
+   action:action,
+   requestId:requestId
+  })
+ });
+
+ const result=await response.json();
+
+ if(!response.ok){
+  throw new Error(result.error || "Request failed");
+ }
+
+ return result;
+}
+
+async function loadRequests(){
+ const btn=document.getElementById("refreshBtn");
+ const container=document.getElementById("requests");
+
+ btn.disabled=true;
+ showMessage("Loading requests...");
+
+ try{
+  const result=await api("list");
+  const requests=result.requests || [];
+
+  if(requests.length===0){
+   container.innerHTML="";
+   showMessage("No withdrawal requests yet.");
+   return;
+  }
+
+  container.innerHTML=requests.map(item=>{
+   const id=escapeHTML(item.id);
+   const status=escapeHTML(item.status);
+   const date=escapeHTML(
+    new Date(item.created_at).toLocaleString()
+   );
+
+   const wallet=item.wallet_address
+    ? escapeHTML(item.wallet_address)
+    : "No wallet address";
+
+   const actions=item.status==="pending"
+    ? `<div class="actions">
+       <button class="approve" onclick="processRequest('${id}','approve')">Approve</button>
+       <button class="reject" onclick="processRequest('${id}','reject')">Reject</button>
+      </div>`
+    : "";
+
+   return `
+    <div class="request">
+     <div class="info"><span class="label">Request ID:</span><br>${id}</div>
+     <div class="info"><span class="label">Telegram ID:</span> ${escapeHTML(item.telegram_id)}</div>
+     <div class="info"><span class="label">Amount:</span> <b>${escapeHTML(item.amount)} Gems</b></div>
+     <div class="info"><span class="label">TON Wallet:</span><br>${wallet}</div>
+     <div class="info"><span class="label">Status:</span> <span class="status">${status.toUpperCase()}</span></div>
+     <div class="info"><span class="label">Date:</span> ${date}</div>
+     ${actions}
+    </div>
+   `;
+  }).join("");
+
+  showMessage("Loaded "+requests.length+" withdrawal request(s).","success");
+
+ }catch(error){
+  container.innerHTML="";
+  showMessage(error.message,"error");
+ }finally{
+  btn.disabled=false;
+ }
+}
+
+async function processRequest(id,action){
+ const label=action==="approve"?"APPROVE":"REJECT";
+
+ if(!confirm("Are you sure you want to "+label+" this request?")){
+  return;
+ }
+
+ showMessage("Processing request...");
+
+ try{
+  await api(action,id);
+  showMessage("Request updated successfully.","success");
+  await loadRequests();
+ }catch(error){
+  showMessage(error.message,"error");
+ }
+}
+
+if(!tg.initData){
+ showMessage("Open this page through your Telegram account.","error");
+}else{
+ loadRequests();
+}
+</script>
+</body>
+</html>
