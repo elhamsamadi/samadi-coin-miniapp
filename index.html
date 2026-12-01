@@ -72,84 +72,50 @@ button:disabled{opacity:.48;cursor:not-allowed}
 .miner .price{font-size:12px;color:#fff;line-height:1.5}
 .notice{font-size:12px;color:#9eb9d8;line-height:1.5}
 
-/* LEADERBOARD DESIGN */
+/* LEADERBOARD */
 .leaderboard-podium{
- display:grid;
- grid-template-columns:1fr 1.15fr 1fr;
- gap:7px;
- align-items:end;
- margin:18px 0;
+ display:grid;grid-template-columns:1fr 1.15fr 1fr;
+ gap:7px;align-items:end;margin:18px 0
 }
 .podium-item{
- background:#0a2342;
- border:1px solid #315b85;
- border-radius:13px;
- padding:13px 5px;
- min-width:0;
+ background:#0a2342;border:1px solid #315b85;
+ border-radius:13px;padding:13px 5px;min-width:0
 }
 .podium-item.first{
  border:2px solid #f4c75e;
  background:linear-gradient(180deg,#55451c,#0a2342);
- padding-top:22px;
+ padding-top:22px
 }
 .podium-item.second{border-color:#bfc9d5}
 .podium-item.third{border-color:#b77a52}
 .podium-medal{font-size:27px}
-.podium-name{
- font-size:12px;
- font-weight:bold;
- overflow-wrap:anywhere;
- margin:7px 0;
-}
-.podium-level,.podium-score{
- font-size:11px;
- color:#b9d5f4;
- margin:5px 0;
-}
+.podium-name{font-size:12px;font-weight:bold;overflow-wrap:anywhere;margin:7px 0}
+.podium-level,.podium-score{font-size:11px;color:#b9d5f4;margin:5px 0}
 .podium-score{color:#f4c75e;font-weight:bold}
-.leaderboard-list{
- display:flex;
- flex-direction:column;
- gap:8px;
- margin-top:15px;
-}
+.leaderboard-list{display:flex;flex-direction:column;gap:8px;margin-top:15px}
 .leader-row{
- display:grid;
- grid-template-columns:35px 1fr auto;
- align-items:center;
- gap:8px;
- text-align:left;
- padding:12px 9px;
- background:#0a2342;
- border:1px solid #244c74;
- border-radius:12px;
+ display:grid;grid-template-columns:35px 1fr auto;
+ align-items:center;gap:8px;text-align:left;padding:12px 9px;
+ background:#0a2342;border:1px solid #244c74;border-radius:12px
 }
-.leader-rank{
- color:#f4c75e;
- font-weight:bold;
- font-size:15px;
+.leader-rank{color:#f4c75e;font-weight:bold;font-size:15px}
+.leader-name{font-size:13px;font-weight:bold;overflow-wrap:anywhere}
+.leader-level{color:#b9d5f4;font-size:11px;margin-top:5px}
+.leader-score{color:#f4c75e;font-size:12px;font-weight:bold;text-align:right;overflow-wrap:anywhere}
+.leaderboard-empty{color:#b9d5f4;font-size:13px;padding:20px 5px}
+
+/* PERSONAL RANK */
+.my-rank-card{
+ background:linear-gradient(135deg,#423512,#0a2342);
+ border:2px solid #f4c75e;border-radius:15px;
+ padding:16px 10px;margin:15px 0
 }
-.leader-name{
- font-size:13px;
- font-weight:bold;
- overflow-wrap:anywhere;
+.my-rank-number{
+ color:#f4c75e;font-size:32px;font-weight:bold;margin:8px
 }
-.leader-level{
- color:#b9d5f4;
- font-size:11px;
- margin-top:5px;
-}
-.leader-score{
- color:#f4c75e;
- font-size:12px;
- font-weight:bold;
- text-align:right;
- overflow-wrap:anywhere;
-}
-.leaderboard-empty{
- color:#b9d5f4;
- font-size:13px;
- padding:20px 5px;
+.my-rank-details{
+ color:#b9d5f4;font-size:13px;line-height:1.8;
+ overflow-wrap:anywhere
 }
 </style>
 </head>
@@ -180,24 +146,19 @@ button:disabled{opacity:.48;cursor:not-allowed}
  <div class="card">
   <h2>⛏️ MINING</h2>
   <p class="small" id="onlineState">CHECKING STATUS...</p>
-
   <div class="mining-number" id="mineBalance">0.00000000</div>
   <p class="small">Available balance</p>
-
   <div class="info-grid">
    <div class="info">MINER LEVEL<strong id="levelValue">1</strong></div>
    <div class="info">MINING RATE<strong id="rateValue">15.00/day</strong></div>
   </div>
-
   <div class="card">
    <p class="small">UNCLAIMED MINING REWARD</p>
    <div class="mining-number" id="claimable">0.00000000</div>
    <button class="goldbtn" id="claimBtn">CLAIM REWARD</button>
   </div>
-
   <div class="meter"><div id="progressBar"></div></div>
   <p id="timer">No active mining session</p>
-
   <button class="minebtn" id="mine">START MINING</button>
   <p id="status">Connecting...</p>
  </div>
@@ -207,50 +168,40 @@ button:disabled{opacity:.48;cursor:not-allowed}
  <div class="card">
   <h2>⚡ MINER STORE</h2>
   <p class="small">Your miner level increases automatically as you mine gems.</p>
-
   <p>YOUR CURRENT LEVEL</p>
   <div class="balance" id="minerLevelDisplay">1</div>
-
   <p class="small">TOTAL GEMS MINED</p>
   <div class="mining-number" id="totalMinedDisplay">0.00000000</div>
-
   <h3>Miner Levels</h3>
   <div class="store-grid" id="minerStore"></div>
-
   <button class="referral-btn" id="moreLevelsBtn">SHOW MORE LEVELS</button>
   <p class="notice">Miner levels are automatic. No upgrade payment is required.</p>
  </div>
 </section>
 
-<!-- LEADERBOARD PAGE -->
 <section id="leaderboard" class="page">
  <div class="card">
   <h2>🏆 LEADERBOARD</h2>
-  <p class="small">
-   Top 100 miners ranked by total lifetime gems mined.
-  </p>
+  <p class="small">Top 100 miners ranked by total lifetime gems mined.</p>
+
+  <div class="my-rank-card">
+   <h3>👤 YOUR RANK</h3>
+   <div class="my-rank-number" id="myRankNumber">...</div>
+   <div class="my-rank-details" id="myRankDetails">Loading your rank...</div>
+  </div>
 
   <div class="leaderboard-podium" id="leaderboardPodium">
    <p class="leaderboard-empty">Loading rankings...</p>
   </div>
 
   <h3>🏅 TOP 100 MINERS</h3>
-
   <div class="leaderboard-list" id="leaderboardList">
    <p class="leaderboard-empty">Loading leaderboard...</p>
   </div>
 
-  <button class="referral-btn" id="refreshLeaderboardBtn">
-   🔄 REFRESH LEADERBOARD
-  </button>
-
-  <p class="task-status" id="leaderboardStatus">
-   Connecting to leaderboard...
-  </p>
-
-  <p class="notice">
-   Rankings are based on total gems mined, not current wallet balance.
-  </p>
+  <button class="referral-btn" id="refreshLeaderboardBtn">🔄 REFRESH LEADERBOARD</button>
+  <p class="task-status" id="leaderboardStatus">Connecting to leaderboard...</p>
+  <p class="notice">Rankings are based on total gems mined, not current wallet balance.</p>
  </div>
 </section>
 
@@ -269,25 +220,13 @@ button:disabled{opacity:.48;cursor:not-allowed}
   </div>
 
   <div class="card">
-  <h3>📅 7-Day Daily Check-in</h3>
-  <p class="small">Claim one reward every 24 hours.</p>
-  <p class="task-reward">Complete 7 days and earn 50 gems!</p>
-
-  <div id="dailyCheckinDays"
-       style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:15px 0;">
-  </div>
-
-  <p class="small" style="color:#e0a33a;">
-    ⚠️ If you miss the 24-hour claim window, your progress resets to Day 1.
-  </p>
-
-  <button class="task-btn" id="dailyCheckinBtn">
-    CLAIM DAILY REWARD
-  </button>
-
-  <p class="task-status" id="dailyCheckinStatus">
-    Loading daily check-in...
-  </p>
+   <h3>📅 7-Day Daily Check-in</h3>
+   <p class="small">Claim one reward every 24 hours.</p>
+   <p class="task-reward">Complete 7 days and earn 50 gems!</p>
+   <div id="dailyCheckinDays" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:15px 0;"></div>
+   <p class="small" style="color:#e0a33a;">⚠️ If you miss the 24-hour claim window, your progress resets to Day 1.</p>
+   <button class="task-btn" id="dailyCheckinBtn">CLAIM DAILY REWARD</button>
+   <p class="task-status" id="dailyCheckinStatus">Loading daily check-in...</p>
   </div>
 
   <div class="card">
@@ -295,7 +234,6 @@ button:disabled{opacity:.48;cursor:not-allowed}
    <p class="small">Invite friends and earn 100 points for each successful referral.</p>
    <button class="task-btn" id="goInviteBtn">GO TO INVITE</button>
   </div>
-
   <p class="small">All points are virtual. They are not cash or withdrawable tokens.</p>
  </div>
 </section>
@@ -304,14 +242,12 @@ button:disabled{opacity:.48;cursor:not-allowed}
  <div class="card">
   <h2>👥 INVITE FRIENDS</h2>
   <p>Invite friends and earn 100 points for each successful referral.</p>
-
   <div class="card">
    <h3>Your Referral Link</h3>
    <input id="referralLink" class="referral-input" type="text" readonly value="Loading...">
    <button class="referral-btn" id="copyLinkBtn">📋 COPY INVITE LINK</button>
    <button class="referral-btn" id="shareLinkBtn">📤 SHARE WITH FRIENDS</button>
   </div>
-
   <div class="card">
    <h3>👥 INVITED FRIENDS</h3>
    <div class="stat-number" id="invitedFriends">0</div>
@@ -322,7 +258,6 @@ button:disabled{opacity:.48;cursor:not-allowed}
    <button class="referral-btn" id="refreshStatsBtn">🔄 REFRESH STATS</button>
    <p id="referralStatus" class="small">Loading referral stats...</p>
   </div>
-
   <p class="small">Reward: 100 virtual points for each new successful referral.</p>
   <p class="small">Points are virtual and are not cash or withdrawable tokens.</p>
  </div>
@@ -354,7 +289,9 @@ const API_URL="https://gbcdoerqhhfinmojqumk.supabase.co/functions/v1/samadi-mine
 const REFERRAL_API_URL="https://gbcdoerqhhfinmojqumk.supabase.co/functions/v1/samadi-referral";
 const TASK_API_URL="https://gbcdoerqhhfinmojqumk.supabase.co/functions/v1/samadi-join-group";
 const DAILY_API_URL="https://gbcdoerqhhfinmojqumk.supabase.co/functions/v1/samadi-daily-checkin";
+
 const LEADERBOARD_API_URL="https://gbcdoerqhhfinmojqumk.supabase.co/rest/v1/rpc/samadi_leaderboard";
+const MY_RANK_API_URL="https://gbcdoerqhhfinmojqumk.supabase.co/rest/v1/rpc/samadi_my_rank";
 
 const GROUP_INVITE_LINK="https://t.me/+uQCOqXm1Eq9iZjE1";
 const SUPABASE_KEY="sb_publishable_DMCqdVDC4viNjTQi8tiXHA_rB60p1Jf";
@@ -399,7 +336,6 @@ function setBalance(v){
 
 function dailyRate(level){
  level=Math.max(1,num(level));
-
  if(level<=10)return 15+(level-1)*5/9;
  if(level<=20)return 20+(level-10)*5/10;
  if(level<=50)return 25+(level-20)*15/30;
@@ -408,40 +344,27 @@ function dailyRate(level){
  if(level<=200)return 80+(level-131)*20/69;
  if(level<=300)return 100+(level-200)*25/100;
  if(level<=500)return 125+(level-300)*50/200;
-
  return 175+(level-500)*0.5;
 }
 
 function renderStore(){
  const box=$("minerStore");
  if(!box)return;
-
  box.innerHTML="";
  $("minerLevelDisplay").textContent=minerLevel;
  $("totalMinedDisplay").textContent=fmt(totalMined);
-
  const end=minerLevel+displayedLevels;
 
  for(let level=minerLevel;level<=end;level++){
   const current=level===minerLevel;
   const required=level===1?0:(level*20-10);
-
   const card=document.createElement("div");
   card.className="miner "+(current?"current":"locked");
-
   card.innerHTML=`
-   <div class="level">
-    ${current?"✓ ":"🔒 "}Miner Level ${level}
-   </div>
-   <div class="rate">
-    ${dailyRate(level).toFixed(2)} Gems / 24 Hours
-   </div>
-   <div class="price">
-    ${current?"CURRENT MINER":
-      "Unlock at "+required.toLocaleString()+" mined gems"}
-   </div>
+   <div class="level">${current?"✓ ":"🔒 "}Miner Level ${level}</div>
+   <div class="rate">${dailyRate(level).toFixed(2)} Gems / 24 Hours</div>
+   <div class="price">${current?"CURRENT MINER":"Unlock at "+required.toLocaleString()+" mined gems"}</div>
   `;
-
   box.appendChild(card);
  }
 }
@@ -459,11 +382,9 @@ function showPage(page){
  document.querySelectorAll(".nav button").forEach(b=>{
   b.classList.toggle("active",b.dataset.page===page);
  });
-
  document.querySelectorAll(".page").forEach(p=>{
   p.classList.toggle("active",p.id===page);
  });
-
  if(page==="invite")loadReferralStats();
  if(page==="mining"||page==="miners")request("status");
  if(page==="leaderboard")loadLeaderboard();
@@ -477,7 +398,6 @@ async function request(action){
   $("homeStatus").textContent="Open inside Telegram.";
   return;
  }
-
  if(busy)return;
 
  busy=true;
@@ -488,16 +408,9 @@ async function request(action){
  try{
   const response=await fetch(API_URL,{
    method:"POST",
-   headers:{
-    "Content-Type":"application/json",
-    "apikey":SUPABASE_KEY
-   },
-   body:JSON.stringify({
-    initData:tg.initData,
-    action:action
-   })
+   headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},
+   body:JSON.stringify({initData:tg.initData,action:action})
   });
-
   const result=await response.json();
 
   if(!response.ok||result.success===false){
@@ -505,47 +418,23 @@ async function request(action){
   }
 
   const data=userData(result);
-
   const bal=data.balance??result.balance??0;
   setBalance(bal);
 
   minerLevel=Math.max(1,Math.floor(num(
    data.miner_level??data.level??result.miner_level??1
   )));
-
   totalMined=num(data.total_mined??result.total_mined??totalMined);
-
-  sessionRate=num(
-   data.daily_rate??data.mining_rate??result.daily_rate
-  )||dailyRate(minerLevel);
-
-  claimableAmount=num(
-   data.claimable??
-   data.unclaimed_earned??
-   data.claimable_amount??
-   result.claimable??0
-  );
-
+  sessionRate=num(data.daily_rate??data.mining_rate??result.daily_rate)||dailyRate(minerLevel);
+  claimableAmount=num(data.claimable??data.unclaimed_earned??data.claimable_amount??result.claimable??0);
   snapshotClaimable=claimableAmount;
   serverSnapshot=Date.now();
 
-  const ends=
-   data.ends_at??
-   data.mining_ends_at??
-   data.end_time??
-   result.ends_at??
-   result.mining_ends_at??
-   null;
-
+  const ends=data.ends_at??data.mining_ends_at??data.end_time??result.ends_at??result.mining_ends_at??null;
   endTime=ends?new Date(ends):null;
   if(endTime&&!Number.isFinite(endTime.getTime()))endTime=null;
 
-  const starts=
-   data.started_at??
-   data.mining_started_at??
-   result.started_at??
-   null;
-
+  const starts=data.started_at??data.mining_started_at??result.started_at??null;
   sessionStart=starts?new Date(starts):null;
   if(sessionStart&&!Number.isFinite(sessionStart.getTime()))sessionStart=null;
 
@@ -574,7 +463,6 @@ async function request(action){
   }
 
   $("homeStatus").textContent=$("status").textContent;
-
   $("mine").disabled=!!active;
   $("mine").textContent=active?"MINING ACTIVE":"START MINING";
 
@@ -588,7 +476,6 @@ async function request(action){
  }finally{
   busy=false;
   $("claimBtn").disabled=false;
-
   if(!endTime||endTime.getTime()<=Date.now()){
    $("mine").disabled=false;
    $("mine").textContent="START MINING";
@@ -596,29 +483,23 @@ async function request(action){
  }
 }
 
-$("mine").addEventListener("click",()=>{
- request("start");
-});
+$("mine").addEventListener("click",()=>request("start"));
 
 $("claimBtn").addEventListener("click",async()=>{
  if(busy)return;
-
  if(claimableAmount<=0){
   $("status").textContent="There is no reward available to claim yet.";
   return;
  }
-
  await request("claim");
 });
 
 function updateMiningDisplay(){
  let amount=snapshotClaimable;
-
  if(endTime&&endTime.getTime()>Date.now()&&sessionRate>0){
   const elapsed=Math.max(0,(Date.now()-serverSnapshot)/1000);
   amount+=Math.min(elapsed,86400)*sessionRate/86400;
  }
-
  claimableAmount=amount;
  $("claimable").textContent=fmt(amount);
 
@@ -650,21 +531,18 @@ function updateMiningDisplay(){
  const h=Math.floor(remaining/3600000);
  const m=Math.floor(remaining%3600000/60000);
  const s=Math.floor(remaining%60000/1000);
-
  $("timer").textContent=`Time remaining: ${h}h ${m}m ${s}s`;
  $("mine").disabled=true;
  $("mine").textContent="MINING ACTIVE";
 }
 
 setInterval(updateMiningDisplay,1000);
-
 setInterval(()=>{
  if(tg.initData&&!busy)request("status");
 },60000);
 
 function makeReferralLink(){
  const user=tg.initDataUnsafe?.user;
-
  $("referralLink").value=user
   ?`https://t.me/Samadi_Coin_bot?startapp=ref_${user.id}`
   :"Open inside Telegram to get your link";
@@ -673,7 +551,6 @@ function makeReferralLink(){
 $("copyLinkBtn").addEventListener("click",async()=>{
  const value=$("referralLink").value;
  if(!value.startsWith("https://"))return;
-
  try{
   await navigator.clipboard.writeText(value);
   alert("Invite link copied!");
@@ -687,32 +564,20 @@ $("copyLinkBtn").addEventListener("click",async()=>{
 $("shareLinkBtn").addEventListener("click",()=>{
  const value=$("referralLink").value;
  if(!value.startsWith("https://"))return;
-
- const url="https://t.me/share/url?url="+
-  encodeURIComponent(value)+
+ const url="https://t.me/share/url?url="+encodeURIComponent(value)+
   "&text="+encodeURIComponent("Join Samadi Coin and earn virtual points with me!");
-
  tg.openTelegramLink(url);
 });
 
 async function registerReferral(){
  if(!tg.initData)return;
-
  try{
   const response=await fetch(REFERRAL_API_URL,{
    method:"POST",
-   headers:{
-    "Content-Type":"application/json",
-    "apikey":SUPABASE_KEY
-   },
-   body:JSON.stringify({
-    initData:tg.initData,
-    action:"register"
-   })
+   headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},
+   body:JSON.stringify({initData:tg.initData,action:"register"})
   });
-
   const result=await response.json();
-
   if(!response.ok)console.error("Referral registration",result);
  }catch(error){
   console.error("Referral registration failed",error);
@@ -721,35 +586,23 @@ async function registerReferral(){
 
 async function loadReferralStats(){
  $("referralStatus").textContent="Loading stats...";
-
  if(!tg.initData){
   $("referralStatus").textContent="Please open inside Telegram.";
   return;
  }
-
  try{
   const response=await fetch(REFERRAL_API_URL,{
    method:"POST",
-   headers:{
-    "Content-Type":"application/json",
-    "apikey":SUPABASE_KEY
-   },
-   body:JSON.stringify({
-    initData:tg.initData,
-    action:"stats"
-   })
+   headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},
+   body:JSON.stringify({initData:tg.initData,action:"stats"})
   });
-
   const result=await response.json();
-
   if(!response.ok||!result.success){
    throw new Error(result.error||"Could not load stats");
   }
-
   $("invitedFriends").textContent=result.stats?.invitedFriends??0;
   $("totalRewards").textContent=result.stats?.totalRewards??0;
   $("referralStatus").textContent="Referral stats updated.";
-
  }catch(error){
   console.error(error);
   $("referralStatus").textContent="Could not load stats. Please try again.";
@@ -761,7 +614,6 @@ $("refreshStatsBtn").addEventListener("click",loadReferralStats);
 $("joinGroupBtn").addEventListener("click",()=>{
  tg.openTelegramLink(GROUP_INVITE_LINK);
 });
-
 $("checkGroupBtn").addEventListener("click",checkGroupMembership);
 
 async function checkGroupMembership(){
@@ -769,25 +621,16 @@ async function checkGroupMembership(){
   $("groupTaskStatus").textContent="Please open inside Telegram.";
   return;
  }
-
  $("checkGroupBtn").disabled=true;
  $("groupTaskStatus").textContent="Checking your group membership...";
-
  try{
   const response=await fetch(TASK_API_URL,{
    method:"POST",
-   headers:{
-    "Content-Type":"application/json",
-    "apikey":SUPABASE_KEY
-   },
+   headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},
    body:JSON.stringify({initData:tg.initData})
   });
-
   const result=await response.json();
-
-  if(!response.ok){
-   throw new Error(result.error||"Membership check failed");
-  }
+  if(!response.ok)throw new Error(result.error||"Membership check failed");
 
   if(result.success){
    $("groupTaskStatus").textContent="Success! You received 100 virtual points.";
@@ -801,9 +644,7 @@ async function checkGroupMembership(){
   }else{
    $("groupTaskStatus").textContent="Membership could not be verified. Please try again.";
   }
-
   if(result.success||result.already_claimed)await request("status");
-
  }catch(error){
   console.error(error);
   $("groupTaskStatus").textContent="Connection error. Please try again.";
@@ -812,232 +653,156 @@ async function checkGroupMembership(){
  }
 }
 
-const dailyRewards = [5, 10, 15, 20, 30, 40, 50];
-let dailyNextAvailableAt = null;
-let dailyAvailable = false;
-let dailyRefreshPending = false;
+const dailyRewards=[5,10,15,20,30,40,50];
+let dailyNextAvailableAt=null;
+let dailyAvailable=false;
+let dailyRefreshPending=false;
 
-$("dailyCheckinBtn").addEventListener("click", dailyCheckin);
+$("dailyCheckinBtn").addEventListener("click",dailyCheckin);
 
-function renderDailyCheckin(data) {
-  const container = $("dailyCheckinDays");
-  container.innerHTML = "";
+function renderDailyCheckin(data){
+ const container=$("dailyCheckinDays");
+ container.innerHTML="";
+ const lastDay=Number(data.last_claimed_day||0);
+ const nextDay=Number(data.day_to_claim||1);
+ const reset=data.reset_pending===true||
+  (lastDay>=7&&data.available===true&&nextDay===1);
 
-  const lastDay = Number(data.last_claimed_day || 0);
-  const nextDay = Number(data.day_to_claim || 1);
+ dailyRewards.forEach((reward,index)=>{
+  const day=index+1;
+  const completed=!reset&&day<=lastDay;
+  const current=day===nextDay&&!completed;
+  const box=document.createElement("div");
+  box.style.cssText=
+   "padding:12px 4px;border-radius:12px;text-align:center;"+
+   "background:"+(completed?"#164b32":current?"#423512":"#142c49")+";"+
+   "border:"+(current?"2px solid #f4c75e":"1px solid #315b85")+";";
 
-  const reset = data.reset_pending === true ||
-    (lastDay >= 7 && data.available === true && nextDay === 1);
+  const heading=document.createElement("div");
+  heading.textContent="DAY "+day;
+  heading.style.cssText="font-weight:bold;font-size:13px;margin-bottom:7px;";
 
-  dailyRewards.forEach((reward, index) => {
-    const day = index + 1;
-    const completed = !reset && day <= lastDay;
-    const current = day === nextDay && !completed;
+  const amount=document.createElement("div");
+  amount.textContent="+"+reward+" 💎";
+  amount.style.cssText="color:#f4c75e;font-weight:bold;font-size:14px;";
 
-    const box = document.createElement("div");
+  const state=document.createElement("div");
+  state.textContent=completed?"✓":current?"🎁":"🔒";
+  state.style.marginTop="6px";
+  box.append(heading,amount,state);
+  container.appendChild(box);
+ });
 
-    box.style.cssText =
-      "padding:12px 4px;border-radius:12px;text-align:center;" +
-      "background:" + (completed ? "#164b32" :
-      current ? "#423512" : "#142c49") + ";" +
-      "border:" + (current ? "2px solid #f4c75e" :
-      "1px solid #315b85") + ";";
+ const status=$("dailyCheckinStatus");
+ if(data.reset_pending){
+  status.textContent="Your streak expired. Claim Day 1 to start again.";
+ }else if(data.available){
+  status.textContent="Day "+nextDay+" is ready! Reward: "+dailyRewards[nextDay-1]+" gems.";
+ }else{
+  status.textContent="Your next reward is not ready yet.";
+ }
+}
 
-    const heading = document.createElement("div");
-    heading.textContent = "DAY " + day;
-    heading.style.cssText =
-      "font-weight:bold;font-size:13px;margin-bottom:7px;";
-
-    const amount = document.createElement("div");
-    amount.textContent = "+" + reward + " 💎";
-    amount.style.cssText =
-      "color:#f4c75e;font-weight:bold;font-size:14px;";
-
-    const state = document.createElement("div");
-    state.textContent = completed ? "✓" : current ? "🎁" : "🔒";
-    state.style.marginTop = "6px";
-
-    box.append(heading, amount, state);
-    container.appendChild(box);
+async function loadDailyCheckinStatus(){
+ const button=$("dailyCheckinBtn");
+ const status=$("dailyCheckinStatus");
+ if(!tg.initData){
+  button.disabled=true;
+  status.textContent="Please open inside Telegram.";
+  return;
+ }
+ button.disabled=true;
+ status.textContent="Loading daily rewards...";
+ try{
+  const response=await fetch(DAILY_API_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},
+   body:JSON.stringify({initData:tg.initData,action:"status"})
   });
-
-  const status = $("dailyCheckinStatus");
-
-  if (data.reset_pending) {
-    status.textContent =
-      "Your streak expired. Claim Day 1 to start again.";
-  } else if (data.available) {
-    status.textContent =
-      "Day " + nextDay + " is ready! Reward: " +
-      dailyRewards[nextDay - 1] + " gems.";
-  } else {
-    status.textContent =
-      "Your next reward is not ready yet.";
-  }
+  const data=await response.json();
+  if(!response.ok||!data.success)throw new Error(data.error||"Could not load rewards");
+  dailyAvailable=data.available===true;
+  dailyNextAvailableAt=data.next_available_at||null;
+  dailyRefreshPending=false;
+  renderDailyCheckin(data);
+  updateDailyCheckinButton();
+ }catch(error){
+  console.error(error);
+  status.textContent="Could not load daily rewards. Please retry.";
+  button.disabled=true;
+ }
 }
 
-async function loadDailyCheckinStatus() {
-  const button = $("dailyCheckinBtn");
-  const status = $("dailyCheckinStatus");
-
-  if (!tg.initData) {
-    button.disabled = true;
-    status.textContent = "Please open inside Telegram.";
-    return;
+function updateDailyCheckinButton(){
+ const button=$("dailyCheckinBtn");
+ if(dailyAvailable){
+  button.disabled=false;
+  button.textContent="CLAIM DAY REWARD";
+  return;
+ }
+ const remaining=dailyNextAvailableAt?new Date(dailyNextAvailableAt).getTime()-Date.now():0;
+ if(remaining>0){
+  const hours=Math.floor(remaining/3600000);
+  const minutes=Math.floor(remaining%3600000/60000);
+  const seconds=Math.floor(remaining%60000/1000);
+  button.disabled=true;
+  button.textContent=`NEXT REWARD IN ${hours}h ${minutes}m ${seconds}s`;
+  dailyRefreshPending=false;
+ }else{
+  button.disabled=true;
+  button.textContent="CHECKING REWARD...";
+  if(!dailyRefreshPending){
+   dailyRefreshPending=true;
+   loadDailyCheckinStatus();
   }
-
-  button.disabled = true;
-  status.textContent = "Loading daily rewards...";
-
-  try {
-    const response = await fetch(DAILY_API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_KEY
-      },
-      body: JSON.stringify({
-        initData: tg.initData,
-        action: "status"
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok || !data.success) {
-      throw new Error(data.error || "Could not load rewards");
-    }
-
-    dailyAvailable = data.available === true;
-    dailyNextAvailableAt = data.next_available_at || null;
-    dailyRefreshPending = false;
-
-    renderDailyCheckin(data);
-    updateDailyCheckinButton();
-
-  } catch (error) {
-    console.error(error);
-    status.textContent =
-      "Could not load daily rewards. Please retry.";
-    button.disabled = true;
-  }
+ }
 }
 
-function updateDailyCheckinButton() {
-  const button = $("dailyCheckinBtn");
+async function dailyCheckin(){
+ const button=$("dailyCheckinBtn");
+ const status=$("dailyCheckinStatus");
+ if(!tg.initData||!dailyAvailable)return;
+ button.disabled=true;
+ status.textContent="Claiming your daily reward...";
+ try{
+  const response=await fetch(DAILY_API_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},
+   body:JSON.stringify({initData:tg.initData,action:"claim"})
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Daily check-in failed");
 
-  if (dailyAvailable) {
-    button.disabled = false;
-    button.textContent = "CLAIM DAY REWARD";
-    return;
+  if(data.success){
+   const reward=Number(data.reward||data.result?.reward||0);
+   const day=Number(data.result?.day||data.day||0);
+   status.textContent="Success! Day "+day+": You received "+reward+" gems.";
+   await request("status");
+   await loadDailyCheckinStatus();
+   return;
   }
-
-  const remaining = dailyNextAvailableAt
-    ? new Date(dailyNextAvailableAt).getTime() - Date.now()
-    : 0;
-
-  if (remaining > 0) {
-    const hours = Math.floor(remaining / 3600000);
-    const minutes = Math.floor(remaining % 3600000 / 60000);
-    const seconds = Math.floor(remaining % 60000 / 1000);
-
-    button.disabled = true;
-    button.textContent =
-      `NEXT REWARD IN ${hours}h ${minutes}m ${seconds}s`;
-
-    dailyRefreshPending = false;
-  } else {
-    button.disabled = true;
-    button.textContent = "CHECKING REWARD...";
-
-    if (!dailyRefreshPending) {
-      dailyRefreshPending = true;
-      loadDailyCheckinStatus();
-    }
+  if(data.already_claimed||data.result?.reason==="cooldown"){
+   status.textContent="You already claimed this reward. Please wait.";
+   await loadDailyCheckinStatus();
+   return;
   }
+  if(data.result?.reason==="user_not_found"){
+   status.textContent="User account not found. Please restart the app.";
+   return;
+  }
+  throw new Error(data.error||data.result?.reason||"Could not claim reward.");
+ }catch(error){
+  console.error(error);
+  status.textContent="Connection error: "+(error.message||"Please try again");
+  await loadDailyCheckinStatus();
+ }
 }
 
-async function dailyCheckin() {
-  const button = $("dailyCheckinBtn");
-  const status = $("dailyCheckinStatus");
-
-  if (!tg.initData || !dailyAvailable) return;
-
-  button.disabled = true;
-  status.textContent = "Claiming your daily reward...";
-
-  try {
-    const response = await fetch(DAILY_API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_KEY
-      },
-      body: JSON.stringify({
-        initData: tg.initData,
-        action: "claim"
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Daily check-in failed");
-    }
-
-    if (data.success) {
-      const reward = Number(data.reward || data.result?.reward || 0);
-      const day = Number(data.result?.day || data.day || 0);
-
-      status.textContent =
-        "Success! Day " + day + ": You received " +
-        reward + " gems.";
-
-      await request("status");
-      await loadDailyCheckinStatus();
-      return;
-    }
-
-    if (
-      data.already_claimed ||
-      data.result?.reason === "cooldown"
-    ) {
-      status.textContent =
-        "You already claimed this reward. Please wait.";
-
-      await loadDailyCheckinStatus();
-      return;
-    }
-
-    if (data.result?.reason === "user_not_found") {
-      status.textContent =
-        "User account not found. Please restart the app.";
-      return;
-    }
-
-    throw new Error(
-      data.error || data.result?.reason || "Could not claim reward."
-    );
-
-  } catch (error) {
-    console.error(error);
-
-    status.textContent =
-      "Connection error: " +
-      (error.message || "Please try again");
-
-    await loadDailyCheckinStatus();
-  }
-}
-
-setInterval(updateDailyCheckinButton, 1000);
+setInterval(updateDailyCheckinButton,1000);
 
 /* LEADERBOARD SYSTEM */
 
-$("refreshLeaderboardBtn").addEventListener(
- "click",
- loadLeaderboard
-);
+$("refreshLeaderboardBtn").addEventListener("click",loadLeaderboard);
 
 function createLeaderboardElement(tag,className,text){
  const element=document.createElement(tag);
@@ -1046,20 +811,71 @@ function createLeaderboardElement(tag,className,text){
  return element;
 }
 
+/* LOAD PERSONAL RANK */
+async function loadMyRank(){
+ const rankBox=$("myRankNumber");
+ const detailsBox=$("myRankDetails");
+
+ rankBox.textContent="...";
+ detailsBox.textContent="Loading your rank...";
+
+ try{
+  const telegramId=tg.initDataUnsafe?.user?.id;
+
+  if(!tg.initData||!telegramId){
+   throw new Error("Please open inside Telegram.");
+  }
+
+  const response=await fetch(MY_RANK_API_URL,{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "apikey":SUPABASE_KEY,
+    "Authorization":"Bearer "+SUPABASE_KEY
+   },
+   body:JSON.stringify({
+    p_telegram_id:telegramId
+   })
+  });
+
+  const result=await response.json();
+
+  if(!response.ok){
+   throw new Error(result.message||result.error||"Could not load your rank");
+  }
+
+  if(!Array.isArray(result)||result.length===0){
+   rankBox.textContent="Not Ranked";
+   detailsBox.textContent="Your mining account was not found.";
+   return;
+  }
+
+  const user=result[0];
+
+  rankBox.textContent="#"+Number(user.rank).toLocaleString("en-US");
+
+  detailsBox.textContent=
+   (user.display_name||"Miner")+
+   " • Level "+Number(user.miner_level||1)+
+   " • "+Number(user.total_mined||0).toLocaleString("en-US")+
+   " Gems mined";
+
+ }catch(error){
+  console.error("My rank error:",error);
+  rankBox.textContent="Unavailable";
+  detailsBox.textContent="Could not load your rank. Please refresh.";
+ }
+}
+
 function renderLeaderboard(rows){
  const podium=$("leaderboardPodium");
  const list=$("leaderboardList");
-
  podium.innerHTML="";
  list.innerHTML="";
 
  if(!Array.isArray(rows)||rows.length===0){
-  podium.innerHTML=
-   '<p class="leaderboard-empty">No miners found yet.</p>';
-
-  list.innerHTML=
-   '<p class="leaderboard-empty">Leaderboard is empty.</p>';
-
+  podium.innerHTML='<p class="leaderboard-empty">No miners found yet.</p>';
+  list.innerHTML='<p class="leaderboard-empty">Leaderboard is empty.</p>';
   return;
  }
 
@@ -1071,7 +887,6 @@ function renderLeaderboard(rows){
 
  podiumPositions.forEach(position=>{
   const miner=rows[position.index];
-
   if(!miner){
    const empty=document.createElement("div");
    empty.className="podium-item";
@@ -1083,25 +898,12 @@ function renderLeaderboard(rows){
   const item=document.createElement("div");
   item.className="podium-item "+position.className;
 
-  const medal=createLeaderboardElement(
-   "div","podium-medal",position.medal
-  );
-
-  const name=createLeaderboardElement(
-   "div","podium-name",miner.display_name||"Miner"
-  );
-
-  const level=createLeaderboardElement(
-   "div","podium-level",
-   "Level "+Number(miner.miner_level||1)
-  );
-
+  const medal=createLeaderboardElement("div","podium-medal",position.medal);
+  const name=createLeaderboardElement("div","podium-name",miner.display_name||"Miner");
+  const level=createLeaderboardElement("div","podium-level","Level "+Number(miner.miner_level||1));
   const score=createLeaderboardElement(
    "div","podium-score",
-   Number(miner.total_mined||0).toLocaleString(
-    "en-US",
-    {maximumFractionDigits:2}
-   )+" 💎"
+   Number(miner.total_mined||0).toLocaleString("en-US",{maximumFractionDigits:2})+" 💎"
   );
 
   item.append(medal,name,level,score);
@@ -1110,35 +912,20 @@ function renderLeaderboard(rows){
 
  rows.forEach((miner,index)=>{
   const rank=Number(miner.rank||index+1);
-
   if(rank<=3)return;
 
   const row=document.createElement("div");
   row.className="leader-row";
 
-  const rankElement=createLeaderboardElement(
-   "div","leader-rank","#"+rank
-  );
-
+  const rankElement=createLeaderboardElement("div","leader-rank","#"+rank);
   const details=document.createElement("div");
-
-  const name=createLeaderboardElement(
-   "div","leader-name",miner.display_name||"Miner"
-  );
-
-  const level=createLeaderboardElement(
-   "div","leader-level",
-   "Miner Level "+Number(miner.miner_level||1)
-  );
-
+  const name=createLeaderboardElement("div","leader-name",miner.display_name||"Miner");
+  const level=createLeaderboardElement("div","leader-level","Miner Level "+Number(miner.miner_level||1));
   details.append(name,level);
 
   const score=createLeaderboardElement(
    "div","leader-score",
-   Number(miner.total_mined||0).toLocaleString(
-    "en-US",
-    {maximumFractionDigits:2}
-   )+" 💎"
+   Number(miner.total_mined||0).toLocaleString("en-US",{maximumFractionDigits:2})+" 💎"
   );
 
   row.append(rankElement,details,score);
@@ -1146,15 +933,13 @@ function renderLeaderboard(rows){
  });
 
  if(rows.length<=3){
-  list.innerHTML=
-   '<p class="leaderboard-empty">More miners will appear here as they join.</p>';
+  list.innerHTML='<p class="leaderboard-empty">More miners will appear here as they join.</p>';
  }
 }
 
 async function loadLeaderboard(){
  const status=$("leaderboardStatus");
  const button=$("refreshLeaderboardBtn");
-
  status.textContent="Loading top 100 miners...";
  button.disabled=true;
 
@@ -1172,37 +957,30 @@ async function loadLeaderboard(){
   const result=await response.json();
 
   if(!response.ok){
-   throw new Error(
-    result.message||result.error||"Leaderboard request failed"
-   );
+   throw new Error(result.message||result.error||"Leaderboard request failed");
   }
-
   if(!Array.isArray(result)){
    throw new Error("Invalid leaderboard data");
   }
 
   renderLeaderboard(result);
 
-  status.textContent=
-   "Leaderboard updated successfully. "+
-   result.length+" miners found.";
+  /* ALSO LOAD PERSONAL RANK */
+  await loadMyRank();
+
+  status.textContent="Leaderboard updated successfully. "+result.length+" miners found.";
 
  }catch(error){
   console.error("Leaderboard error:",error);
-
-  status.textContent=
-   "Could not load leaderboard. Please refresh.";
-
-  $("leaderboardPodium").innerHTML=
-   '<p class="leaderboard-empty">Could not load rankings.</p>';
-
+  status.textContent="Could not load leaderboard. Please refresh.";
+  $("leaderboardPodium").innerHTML='<p class="leaderboard-empty">Could not load rankings.</p>';
   $("leaderboardList").innerHTML="";
  }finally{
   button.disabled=false;
  }
 }
 
-// Start application
+/* START APPLICATION */
 makeReferralLink();
 renderStore();
 registerReferral();
