@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -117,6 +116,37 @@ button:disabled{opacity:.48;cursor:not-allowed}
  color:#b9d5f4;font-size:13px;line-height:1.8;
  overflow-wrap:anywhere
 }
+
+/* WALLET */
+.wallet-stat{
+ background:#0a2342;
+ border:1px solid #315b85;
+ border-radius:13px;
+ padding:15px;
+ margin:10px 0;
+}
+.wallet-stat strong{
+ display:block;
+ color:#f4c75e;
+ font-size:23px;
+ margin-top:8px;
+ overflow-wrap:anywhere;
+}
+.withdraw-progress{
+ height:13px;
+ background:#142c49;
+ border-radius:20px;
+ overflow:hidden;
+ margin:15px 0;
+}
+.withdraw-progress div{
+ height:100%;
+ width:0;
+ background:linear-gradient(90deg,#4ca6ff,#f4c75e);
+ transition:width .4s;
+}
+.wallet-locked{color:#ffb45c;font-weight:bold}
+.wallet-ready{color:#42d68b;font-weight:bold}
 </style>
 </head>
 
@@ -265,10 +295,51 @@ button:disabled{opacity:.48;cursor:not-allowed}
 
 <section id="wallet" class="page">
  <div class="card">
-  <h2>💎 WALLET</h2>
-  <p>TON wallet integration is coming soon.</p>
-  <p class="small">Withdrawals are not active yet.</p>
-  <p class="notice">Your current points are virtual Samadi Points.</p>
+  <h2>💎 SAMADI COIN WALLET</h2>
+
+  <p class="small">YOUR AVAILABLE BALANCE</p>
+  <div class="balance" id="walletBalance">0.00000000</div>
+  <p class="small">Virtual Samadi Points</p>
+
+  <div class="wallet-stat">
+   TOTAL GEMS MINED
+   <strong id="walletTotalMined">0.00000000</strong>
+  </div>
+
+  <div class="wallet-stat">
+   MINIMUM WITHDRAWAL
+   <strong>10,000 Gems</strong>
+  </div>
+
+  <div class="wallet-stat">
+   WITHDRAWAL PROGRESS
+   <strong id="withdrawProgressText">0%</strong>
+   <div class="withdraw-progress">
+    <div id="withdrawProgressBar"></div>
+   </div>
+   <p class="small" id="withdrawRemaining">
+    You need 10,000 Gems to qualify.
+   </p>
+  </div>
+
+  <div class="wallet-stat">
+   WITHDRAWAL STATUS
+   <strong id="withdrawStatus" class="wallet-locked">🔒 LOCKED</strong>
+   <p class="small" id="withdrawMessage">
+    Reach 10,000 Gems to become eligible.
+   </p>
+  </div>
+
+  <button class="goldbtn" id="withdrawBtn" disabled>
+   WITHDRAWALS LOCKED
+  </button>
+
+  <p class="notice">
+   Current Gems are virtual points, not real cryptocurrency.
+   Reaching 10,000 Gems qualifies your account for future withdrawals.
+   Actual withdrawals will be activated only after the official SMC
+   token launch on TON and the secure withdrawal system is ready.
+  </p>
  </div>
 </section>
 
@@ -291,8 +362,6 @@ const TASK_API_URL="https://gbcdoerqhhfinmojqumk.supabase.co/functions/v1/samadi
 const DAILY_API_URL="https://gbcdoerqhhfinmojqumk.supabase.co/functions/v1/samadi-daily-checkin";
 
 const LEADERBOARD_API_URL="https://gbcdoerqhhfinmojqumk.supabase.co/rest/v1/rpc/samadi_leaderboard";
-
-/* SECURE PERSONAL RANK EDGE FUNCTION */
 const MY_RANK_API_URL="https://gbcdoerqhhfinmojqumk.supabase.co/functions/v1/samadi-my-rank";
 
 const GROUP_INVITE_LINK="https://t.me/+uQCOqXm1Eq9iZjE1";
@@ -312,6 +381,8 @@ let serverSnapshot=Date.now();
 let snapshotClaimable=0;
 let minerLevel=1;
 let totalMined=0;
+let currentBalance=0;
+const MIN_WITHDRAWAL=10000;
 let displayedLevels=3;
 let busy=false;
 
@@ -332,8 +403,42 @@ function userData(result){
 }
 
 function setBalance(v){
- $("balance").textContent=fmt(v);
- $("mineBalance").textContent=fmt(v);
+ currentBalance=num(v);
+ $("balance").textContent=fmt(currentBalance);
+ $("mineBalance").textContent=fmt(currentBalance);
+ renderWallet();
+}
+
+function renderWallet(){
+ const balance=currentBalance;
+ const progress=Math.min(100,Math.max(0,(balance/MIN_WITHDRAWAL)*100));
+ const remaining=Math.max(0,MIN_WITHDRAWAL-balance);
+
+ $("walletBalance").textContent=fmt(balance);
+ $("walletTotalMined").textContent=fmt(totalMined);
+ $("withdrawProgressText").textContent=progress.toFixed(2)+"%";
+ $("withdrawProgressBar").style.width=progress+"%";
+
+ if(balance>=MIN_WITHDRAWAL){
+  $("withdrawStatus").textContent="✓ MINIMUM REACHED";
+  $("withdrawStatus").className="wallet-ready";
+  $("withdrawRemaining").textContent=
+   "You have reached the minimum withdrawal amount.";
+  $("withdrawMessage").textContent=
+   "Your account qualifies for future withdrawals after SMC launch.";
+  $("withdrawBtn").textContent="WITHDRAWALS COMING SOON";
+ }else{
+  $("withdrawStatus").textContent="🔒 LOCKED";
+  $("withdrawStatus").className="wallet-locked";
+  $("withdrawRemaining").textContent=
+   fmt(remaining)+" Gems remaining to reach the minimum.";
+  $("withdrawMessage").textContent=
+   "Reach 10,000 Gems to become eligible.";
+  $("withdrawBtn").textContent="WITHDRAWALS LOCKED";
+ }
+
+ // Real transfers remain disabled until the SMC withdrawal system is launched.
+ $("withdrawBtn").disabled=true;
 }
 
 function dailyRate(level){
@@ -390,6 +495,7 @@ function showPage(page){
  if(page==="invite")loadReferralStats();
  if(page==="mining"||page==="miners")request("status");
  if(page==="leaderboard")loadLeaderboard();
+ if(page==="wallet")renderWallet();
 }
 
 $("goInviteBtn").addEventListener("click",()=>showPage("invite"));
@@ -431,6 +537,9 @@ async function request(action){
   claimableAmount=num(data.claimable??data.unclaimed_earned??data.claimable_amount??result.claimable??0);
   snapshotClaimable=claimableAmount;
   serverSnapshot=Date.now();
+
+  // Refresh wallet after the latest total mined value is received.
+  renderWallet();
 
   const ends=data.ends_at??data.mining_ends_at??data.end_time??result.ends_at??result.mining_ends_at??null;
   endTime=ends?new Date(ends):null;
@@ -981,6 +1090,7 @@ async function loadLeaderboard(){
 /* START APPLICATION */
 makeReferralLink();
 renderStore();
+renderWallet();
 registerReferral();
 request("status");
 loadDailyCheckinStatus();
