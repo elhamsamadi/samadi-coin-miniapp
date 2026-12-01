@@ -123,8 +123,11 @@ async function api(action,requestId){
  const result=await response.json();
 
  if(!response.ok){
-  throw new Error(result.error || "Request failed");
- }
+  throw new Error(
+    (result.error || "Request failed") +
+    " | Code: " + (result.code || response.status)
+  );
+}
 
  return result;
 }
