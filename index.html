@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -293,6 +294,7 @@ button:disabled{opacity:.48;cursor:not-allowed}
  </div>
 </section>
 
+<!-- WALLET -->
 <section id="wallet" class="page">
  <div class="card">
   <h2>💎 SAMADI COIN WALLET</h2>
@@ -330,15 +332,40 @@ button:disabled{opacity:.48;cursor:not-allowed}
    </p>
   </div>
 
-  <button class="goldbtn" id="withdrawBtn" disabled>
-   WITHDRAWALS LOCKED
-  </button>
+  <div class="wallet-stat">
+   <p>WITHDRAWAL AMOUNT</p>
+   <input
+    id="withdrawAmount"
+    class="referral-input"
+    type="number"
+    min="10000"
+    step="1"
+    placeholder="Enter amount (minimum 10000)"
+   >
+
+   <p>TON WALLET ADDRESS (OPTIONAL)</p>
+   <input
+    id="withdrawWalletAddress"
+    class="referral-input"
+    type="text"
+    maxlength="120"
+    placeholder="Enter your TON wallet address"
+   >
+
+   <button class="goldbtn" id="withdrawBtn" disabled>
+    WITHDRAWALS LOCKED
+   </button>
+
+   <p class="task-status" id="withdrawRequestStatus">
+    Reach 10,000 Gems to submit a request.
+   </p>
+  </div>
 
   <p class="notice">
-   Current Gems are virtual points, not real cryptocurrency.
-   Reaching 10,000 Gems qualifies your account for future withdrawals.
-   Actual withdrawals will be activated only after the official SMC
-   token launch on TON and the secure withdrawal system is ready.
+   IMPORTANT: Current Gems are virtual points, not real cryptocurrency.
+   This feature only registers a test withdrawal request.
+   No real TON or SMC tokens will be transferred, and your balance
+   will not be deducted.
   </p>
  </div>
 </section>
@@ -360,6 +387,7 @@ const API_URL="https://gbcdoerqhhfinmojqumk.supabase.co/functions/v1/samadi-mine
 const REFERRAL_API_URL="https://gbcdoerqhhfinmojqumk.supabase.co/functions/v1/samadi-referral";
 const TASK_API_URL="https://gbcdoerqhhfinmojqumk.supabase.co/functions/v1/samadi-join-group";
 const DAILY_API_URL="https://gbcdoerqhhfinmojqumk.supabase.co/functions/v1/samadi-daily-checkin";
+const WITHDRAW_API_URL="https://gbcdoerqhhfinmojqumk.supabase.co/functions/v1/samadi-withdraw";
 
 const LEADERBOARD_API_URL="https://gbcdoerqhhfinmojqumk.supabase.co/rest/v1/rpc/samadi_leaderboard";
 const MY_RANK_API_URL="https://gbcdoerqhhfinmojqumk.supabase.co/functions/v1/samadi-my-rank";
@@ -385,6 +413,7 @@ let currentBalance=0;
 const MIN_WITHDRAWAL=10000;
 let displayedLevels=3;
 let busy=false;
+let withdrawBusy=false;
 
 function num(v){
  const n=Number(v);
@@ -413,32 +442,115 @@ function renderWallet(){
  const balance=currentBalance;
  const progress=Math.min(100,Math.max(0,(balance/MIN_WITHDRAWAL)*100));
  const remaining=Math.max(0,MIN_WITHDRAWAL-balance);
+ const eligible=balance>=MIN_WITHDRAWAL;
 
  $("walletBalance").textContent=fmt(balance);
  $("walletTotalMined").textContent=fmt(totalMined);
  $("withdrawProgressText").textContent=progress.toFixed(2)+"%";
  $("withdrawProgressBar").style.width=progress+"%";
 
- if(balance>=MIN_WITHDRAWAL){
+ const amountInput=$("withdrawAmount");
+ amountInput.max=Math.floor(balance);
+
+ if(eligible){
+  if(!amountInput.value){
+   amountInput.value=Math.floor(balance);
+  }
+
   $("withdrawStatus").textContent="✓ MINIMUM REACHED";
   $("withdrawStatus").className="wallet-ready";
   $("withdrawRemaining").textContent=
    "You have reached the minimum withdrawal amount.";
   $("withdrawMessage").textContent=
-   "Your account qualifies for future withdrawals after SMC launch.";
-  $("withdrawBtn").textContent="WITHDRAWALS COMING SOON";
+   "You can submit a test withdrawal request.";
+  $("withdrawBtn").textContent="SUBMIT WITHDRAWAL REQUEST";
  }else{
+  amountInput.value="";
   $("withdrawStatus").textContent="🔒 LOCKED";
   $("withdrawStatus").className="wallet-locked";
   $("withdrawRemaining").textContent=
    fmt(remaining)+" Gems remaining to reach the minimum.";
   $("withdrawMessage").textContent=
-   "Reach 10,000 Gems to become eligible.";
+   "Reach 10,000 Gems to submit a request.";
   $("withdrawBtn").textContent="WITHDRAWALS LOCKED";
+  $("withdrawRequestStatus").textContent=
+   "Your balance is below the minimum.";
  }
 
- // Real transfers remain disabled until the SMC withdrawal system is launched.
+ amountInput.disabled=!eligible;
+ $("withdrawBtn").disabled=!eligible||withdrawBusy;
+}
+
+$("withdrawBtn").addEventListener("click",submitWithdrawal);
+
+async function submitWithdrawal(){
+ if(withdrawBusy)return;
+
+ if(!tg.initData){
+  $("withdrawRequestStatus").textContent=
+   "Please open the app inside Telegram.";
+  return;
+ }
+
+ const amount=Number($("withdrawAmount").value);
+ const walletAddress=$("withdrawWalletAddress").value.trim();
+
+ if(!Number.isSafeInteger(amount)||amount<MIN_WITHDRAWAL){
+  $("withdrawRequestStatus").textContent=
+   "Minimum withdrawal amount is 10,000 Gems.";
+  return;
+ }
+
+ if(amount>currentBalance){
+  $("withdrawRequestStatus").textContent=
+   "Your balance is not enough.";
+  return;
+ }
+
+ withdrawBusy=true;
  $("withdrawBtn").disabled=true;
+ $("withdrawBtn").textContent="SUBMITTING...";
+ $("withdrawRequestStatus").textContent=
+  "Please wait. Submitting your request...";
+
+ try{
+  const response=await fetch(WITHDRAW_API_URL,{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "apikey":SUPABASE_KEY
+   },
+   body:JSON.stringify({
+    initData:tg.initData,
+    amount:amount,
+    wallet_address:walletAddress||null
+   })
+  });
+
+  const result=await response.json();
+
+  if(!response.ok||!result.success){
+   throw new Error(result.error||"Request failed");
+  }
+
+  $("withdrawRequestStatus").textContent=
+   "✓ Request submitted successfully! Request ID: "+
+   result.request.id+
+   ". No tokens were transferred.";
+
+  $("withdrawStatus").textContent="REQUEST PENDING";
+  $("withdrawStatus").className="wallet-ready";
+  $("withdrawMessage").textContent=
+   "Your test request has been saved.";
+
+ }catch(error){
+  console.error("Withdrawal request:",error);
+  $("withdrawRequestStatus").textContent=
+   "Error: "+(error.message||"Please try again.");
+ }finally{
+  withdrawBusy=false;
+  renderWallet();
+ }
 }
 
 function dailyRate(level){
@@ -538,7 +650,6 @@ async function request(action){
   snapshotClaimable=claimableAmount;
   serverSnapshot=Date.now();
 
-  // Refresh wallet after the latest total mined value is received.
   renderWallet();
 
   const ends=data.ends_at??data.mining_ends_at??data.end_time??result.ends_at??result.mining_ends_at??null;
